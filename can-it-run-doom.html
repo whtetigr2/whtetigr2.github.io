@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Can it Run Doom? — a stochastic video game</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -59,6 +59,39 @@ button{background:#08131a;color:#d7fff6;border:1px solid #28524b}
 #nodeclose{position:absolute;right:10px;top:8px;border:0;background:transparent;color:#d7fff6;font-size:22px;cursor:pointer}
 .hotdot{color:#ffb347}.colddot{color:#2dd4bf}
 .caption{color:#9db4af;line-height:1.6;max-width:900px;text-align:left;font-size:14px}
+
+/* mobile playability (2026-12-18): scroll to game, big thumbs, no scroll while playing */
+html{-webkit-text-size-adjust:100%}
+body{touch-action:pan-y}
+#gt,#menucv,#touch,#touch button,.small button,#newgame{touch-action:none}
+#rotatebanner{display:none;background:#3a2408;color:#ffe08a;border:1px solid #ffb347;border-radius:12px;padding:10px 12px;font-weight:800;font-size:14px;margin:8px auto;max-width:640px}
+@media (max-width:700px){
+ body{padding:0 6px 40px}
+ .eyebrow{margin-top:14px;font-size:9px}
+ h1{font-size:44px;margin:8px 0 6px}
+ .sub{font-size:15px}
+ .keys{display:none}
+ .panel{padding:8px 6px;border-radius:14px;margin-top:10px}
+ #menucv,#gt{width:100%}
+ #newgame{width:100%;font-size:24px;padding:18px 10px;min-height:64px}
+ #touch{gap:6px;margin:8px auto 4px;width:100%}
+ .pad{flex:1.35;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,72px);gap:6px}
+ .acts{flex:1;display:grid;grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(2,72px);gap:6px}
+ #touch button{font-size:16px;font-weight:800;border-radius:14px;min-height:72px;padding:2px}
+ #fire{font-size:20px}
+ .small{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+ .small button{font-size:15px;font-weight:800;padding:14px 6px;min-height:54px;border-radius:12px}
+ #hostb,#resb{grid-column:span 1;font-size:16px}
+ #mathpanel .grid{grid-template-columns:1fr}
+ #nodecard{width:calc(100% - 16px);right:8px;top:8px}
+}
+@media (max-width:700px) and (orientation:portrait){#rotatebanner.show{display:block}}
+@media (max-height:500px) and (orientation:landscape){
+ h1{font-size:34px}.sub{display:none}.keys{display:none}
+ #gt{width:min(62vw,640px)}
+ .pad{grid-template-rows:repeat(2,60px)}.acts{grid-template-rows:repeat(2,60px)}
+ #touch button{min-height:60px}
+}
 </style></head><body>
 <div class="wrap">
 <header><div class="eyebrow">Thermodynamic computing · simulated live in your browser</div>
@@ -72,6 +105,7 @@ button{background:#08131a;color:#d7fff6;border:1px solid #28524b}
 <p id="menustat">The network is forming the menu…</p>
 </div>
 <div id="gamewrap" style="display:none">
+<div id="rotatebanner">↻ Turn your phone sideways for bigger controls — portrait works too.</div>
 <div class="lbl" id="viewlbl">E1M1 HANGAR — HOST MODE: engine picture, dream below</div>
 <canvas id="gt" width="320" height="232"></canvas>
 <p id="latstat">Warming up…</p>
@@ -1108,6 +1142,9 @@ function startGame(){
   document.getElementById("menu").style.display="none";
   document.getElementById("gamewrap").style.display="";
   resetGame();resyncModel();modelStep(0);
+  var rb=document.getElementById("rotatebanner");if(rb)rb.classList.add("show");
+  var gw=document.getElementById("gamewrap");
+  if(gw&&gw.scrollIntoView)setTimeout(()=>gw.scrollIntoView({block:"start"}),50);
 }
 function backToMenu(){
   phase="menu";randomiseMenu();
@@ -1414,7 +1451,7 @@ function loop(now){
 /* ---------- touch controls (iPhone) ---------- */
 document.querySelectorAll("[data-k]").forEach(b=>{
   const code=b.dataset.k;
-  const on=e=>{e.preventDefault();keys[code]=true;b.classList.add("on");};
+  const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId);}catch(_){}keys[code]=true;b.classList.add("on");};
   const off=e=>{e.preventDefault();keys[code]=false;b.classList.remove("on");};
   b.addEventListener("pointerdown",on);b.addEventListener("pointerup",off);
   b.addEventListener("pointercancel",off);b.addEventListener("pointerleave",off);
@@ -1431,7 +1468,7 @@ document.getElementById("weap").addEventListener("pointerdown",e=>{e.preventDefa
 document.getElementById("modelb").addEventListener("pointerdown",e=>{e.preventDefault();
   const mp=document.getElementById("modelpane"),show=mp.style.display==="none";
   mp.style.display=show?"":"none";e.target.textContent=show?"HIDE NEURAL VIEW":"SHOW NEURAL VIEW";});
-document.addEventListener("touchmove",e=>e.preventDefault(),{passive:false});
+document.addEventListener("touchmove",e=>{if(e.target.closest&&e.target.closest("#touch,#gt,#menucv,.small"))e.preventDefault();},{passive:false});
 
 document.getElementById("newgame").addEventListener("pointerdown",
   e=>{e.preventDefault();startGame();});
