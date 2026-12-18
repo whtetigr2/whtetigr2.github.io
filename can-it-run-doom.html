@@ -61,9 +61,9 @@ button{background:#08131a;color:#d7fff6;border:1px solid #28524b}
 .caption{color:#9db4af;line-height:1.6;max-width:900px;text-align:left;font-size:14px}
 </style></head><body>
 <div class="wrap">
-<header><div class="eyebrow">Thermodynamic computing · live in your browser</div>
+<header><div class="eyebrow">Thermodynamic computing · simulated live in your browser</div>
 <h1>CAN IT RUN<br><span class="hot">DOOM?</span></h1>
-<p class="sub">It doesn't render Doom. It <b>dreams</b> it — watch the menu form itself, hit <b>NEW GAME</b>, and play a level a live neural network is settling into existence frame by frame. Scroll down to watch it think.</p>
+<p class="sub">It doesn't render Doom. It <b>dreams a representation of it</b> — watch the menu form itself, hit <b>NEW GAME</b>, and play E1M1 while a live stochastic network imagines your next frame below. The game mechanics run on a host engine in your browser; the networks are Z1-legal, validated in simulation only — no thermodynamic hardware is running this page.</p>
 <div class="keys"><span class="key">W / S move</span><span class="key">A / D turn</span><span class="key">Q / E strafe</span><span class="key">SPACE fire</span><span class="key">F use door</span><span class="key">Shift run</span><span class="key">Tab map</span></div></header>
 <section class="panel">
 <div id="menu">
@@ -90,20 +90,22 @@ button{background:#08131a;color:#d7fff6;border:1px solid #28524b}
  <button onclick="resetGame()">RESTART</button><button id="menub">MENU</button><button id="modelb">HIDE NEURAL VIEW</button>
 </div>
 <div id="modelpane">
-<div class="lbl">Live neural network — 3D lattice, dreaming your next frame</div>
+<div class="lbl">Dream-frame network activity — 3D lattice view (aggregated hidden units)</div>
 <div class="toolbar"><button class="toggle" id="rotateToggle" aria-pressed="true">⟳ Slow rotate: on</button><span class="hint">Drag to orbit · click or tap any glowing node to inspect it</span></div>
 <div class="vizwrap"><canvas id="flow" width="1120" height="560"></canvas>
 <aside id="nodecard"><button id="nodeclose" aria-label="Close node info">×</button><h3 id="nc-title">Node</h3><dl>
-<dt>Spin state</dt><dd id="nc-spin">—</dd><dt>Local field (pull)</dt><dd id="nc-field">—</dd><dt>Chance to be hot</dt><dd id="nc-prob">—</dd>
-<dt>Neighbours coupled</dt><dd id="nc-degree">—</dd><dt>Hot / cold neighbours</dt><dd id="nc-nb">—</dd><dt>Colour class</dt><dd id="nc-colour">—</dd>
-<dt>Times flipped</dt><dd id="nc-flips">—</dd><dt>Position in lattice</dt><dd id="nc-pos">—</dd></dl></aside></div>
-<p class="caption">Every glowing point is a spin in the dreaming network. Neighbours pull on each other; colour classes update in alternating waves — those diagonal stripes are energy fronts moving through the lattice, the same way thermodynamic hardware settles. This is not a recording and not step-by-step game code — the picture below is what the network imagines you will see next.</p>
+<dt>Display state (activity &gt; 0.62)</dt><dd id="nc-spin">—</dd><dt>Display field (derived from activity)</dt><dd id="nc-field">—</dd><dt>Mean hidden-unit activity</dt><dd id="nc-prob">—</dd>
+<dt>Lattice neighbours (view)</dt><dd id="nc-degree">—</dd><dt>Hot / cold neighbours</dt><dd id="nc-nb">—</dd><dt>Colour class (view parity)</dt><dd id="nc-colour">—</dd>
+<dt>Display-state flips</dt><dd id="nc-flips">—</dd><dt>Position in lattice</dt><dd id="nc-pos">—</dd></dl></aside></div>
+<p class="caption">Every glowing point aggregates real hidden units from the dream-frame network's last Gibbs chain; brightness is their mean activity, and the animation interpolates between model steps. This 3D view is a visualization of that activity — it is not the wall-visibility lattice, and it carries no energy number. The picture below is the network's dreamed representation of the frame, scored against the host renderer's frame.</p>
 <div id="mathpanel"><div class="hd">The math, live — no precomputed frames</div>
 <div class="grid" id="mathgrid"></div>
 <p style="font-size:11px;color:#8aa">A "sweep" is one full pass where every spin re-decides.
-Beta is how strongly the network prefers settling over wandering — higher, calmer.
-Energy is the tension left in the picture; lower means more settled.</p></div>
-<div class="lbl">What the network imagines</div>
+Beta is how strongly a network prefers settling over wandering — higher, calmer.
+The energy-per-spin number belongs only to the wall-visibility lattice (tension left in that lattice; lower means more settled) — it is not a dream-frame metric.
+The dream-frame rows score the dreamed representation against the host renderer's frame; *mean log-likelihood uses the chain-averaged marginal probability of each dream bit, not a joint likelihood.
+Z1-legal means the networks respect the Z1's degree and colour-update constraints, validated in simulation only; this page runs in your browser, not on Z1 hardware.</p></div>
+<div class="lbl">Dreamed representation — scored against the host renderer</div>
 <canvas id="cv" width="128" height="80"></canvas>
 <p id="stat"></p>
 </div>
@@ -802,7 +804,7 @@ const MH30=80,MW48=128,BH=40,BW=64,NS=9,CHAINS=2,SWEEPS=10,BETA=1.0;
 const TAPS=[[0,0],[0,-4],[0,4],[-2,0],[2,0]],OFFSETS=[[0,-1],[0,1]];
 const GRAY=[[0,0],[0,1],[1,1],[1,0]],SHADES=[18,80,150,225];
 const sig=z=>1/(1+Math.exp(-clamp(z,-30,30)));
-let modelFrame=null,modelSteps=0,modelTimer=0,flowHid=null,flowPv=null;
+let modelFrame=null,modelSteps=0,modelTimer=0,flowHid=null,flowPv=null,dreamProb=null,dreamMetrics=null;
 const modelAccum={fwd:0,turn:0};
 function gtLevels(){
   const d=frameBuf.data,out=[];
@@ -878,6 +880,7 @@ function modelStep(action){
   for(let ch=0;ch<CHAINS;ch++)pvN=sampleChain(prevBits,action,acc);
   const UN=[0,1,3,2];
   const denom=CHAINS*pvN;
+  dreamProb=acc.map(v=>v/denom); /* chain-averaged marginal P(bit=1) per dream bit */
   modelFrame=[];
   for(let y=0;y<MH30;y++){modelFrame.push([]);
     for(let x=0;x<MW48;x++){const i=(y*MW48+x)*2;
@@ -895,16 +898,25 @@ function drawModel(){
   const cv=document.getElementById("cv"),ctx=cv.getContext("2d");
   const img=ctx.createImageData(MW48,MH30);
   const gt=gtLevels();
-  let exact=0,mae=0;
+  let exact=0,mae=0,ll=0;
   for(let y=0;y<MH30;y++)for(let x=0;x<MW48;x++){
     const pal=[[10,16,38],[0,105,120],[45,180,90],[255,190,70]][modelFrame[y][x]],i=(y*MW48+x)*4;
     img.data[i]=pal[0];img.data[i+1]=pal[1];img.data[i+2]=pal[2];img.data[i+3]=255;
     if(modelFrame[y][x]===gt[y][x])exact++;
-    mae+=Math.abs(modelFrame[y][x]-gt[y][x]);}
+    mae+=Math.abs(modelFrame[y][x]-gt[y][x]);
+    /* Mean bit log-likelihood of the host renderer's frame under the
+       chain-averaged marginal dream-bit probabilities (dreamProb). Bits are
+       scored marginally, so this is NOT a joint/conditional likelihood of
+       the whole frame -- the label on the page says exactly that. */
+    if(dreamProb)for(let b=0;b<2;b++){const pr=clamp(dreamProb[i/4*2+b],1e-6,1-1e-6);
+      ll+=GRAY[gt[y][x]][b]?Math.log(pr):Math.log(1-pr);}}
   ctx.putImageData(img,0,0);
+  dreamMetrics={exactPct:100*exact/(MW48*MH30),mae:mae/(MW48*MH30),
+    ll:dreamProb?ll/(2*MW48*MH30):null};
   document.getElementById("stat").textContent=
-    "Dream frames so far: "+modelSteps+" · matching what you see: "+
-    (100*exact/(MW48*MH30)).toFixed(0)+"% · press T or SYNC DREAM to re-anchor it";
+    "Dream frames so far: "+modelSteps+" · exact cells vs host renderer: "+
+    dreamMetrics.exactPct.toFixed(0)+"% · mean abs. level error: "+
+    dreamMetrics.mae.toFixed(3)+" · press T or SYNC DREAM to re-anchor it";
 }
 
 
@@ -942,10 +954,13 @@ function mathTick(now){
    row("Frame rate / frame cost",MATH.fps.toFixed(0)+" fps · "+MATH.frameMs.toFixed(1)+" ms")+
    row("Menu network",Math.round(r.menu||0)+" sweeps/s · beta "+MATH.betaMenu.toFixed(2)+" · "+f.menu.toLocaleString()+" flips")+
    row("Wall-visibility network",Math.round(r.vis||0)+" sweeps/s · beta 2.20 · "+f.vis.toLocaleString()+" flips")+
+   row("Wall-visibility lattice energy per spin",MATH.energyVis.toFixed(3))+
    row("Wall-material network",Math.round(r.mat||0)+" sweeps/s · beta 1.00 · "+f.mat.toLocaleString()+" flips")+
    row("Creature-brain network",(r.brain||0).toFixed(1)+" samples/s · beta 1.00 · "+f.brain.toLocaleString()+" flips")+
    row("Dream-frame network",Math.round(r.model||0)+" sweeps/s · beta 1.00 · "+f.model.toLocaleString()+" flips")+
-   row("Wall energy per spin (tension)",MATH.energyVis.toFixed(3));
+   row("Dream vs host renderer — exact cells",dreamMetrics?dreamMetrics.exactPct.toFixed(1)+"%":"—")+
+   row("Dream vs host renderer — mean abs. level error (0–3)",dreamMetrics?dreamMetrics.mae.toFixed(3):"—")+
+   row("Dream bits vs renderer — mean log-likelihood*",dreamMetrics&&dreamMetrics.ll!==null?dreamMetrics.ll.toFixed(3):"—");
 }
 
 /* ----- menu: confetti spins settle into a DOOM-like menu ----- */
@@ -1202,7 +1217,7 @@ function latticeTick(dt){
   latStatT+=dt;
   if(latStatT>0.25){latStatT=0;
     const el=document.getElementById("latstat");
-    if(el)el.textContent="The network is dreaming the level around you — watch it think below.";}
+    if(el)el.textContent="Host engine runs the game; the dream-frame network below imagines your next frame.";}
 }
 
 /* ---------- live network flow view ----------
@@ -1245,7 +1260,7 @@ function showNode(){const i=LAT.selected;if(i<0||!LAT.act)return;
  const hotNb=out.filter(j=>LAT.act[j]>0.62).length;
  const set=(id,v)=>{const el=document.getElementById(id);if(el&&el.innerHTML!==v)el.innerHTML=v;};
  document.getElementById("nodecard").classList.add("show");
- set("nc-title","Node #"+i.toLocaleString("en-US"));
+ set("nc-title","Aggregated node #"+i.toLocaleString("en-US"));
  set("nc-spin",a>0.62?'<span class="hotdot">● +1 hot</span>':'<span class="colddot">● −1 cold</span>');
  set("nc-field",field.toFixed(2).padStart(5," "));
  set("nc-prob",String(Math.round(a*100)).padStart(3," ")+"%");
