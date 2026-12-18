@@ -64,7 +64,7 @@ button{background:#08131a;color:#d7fff6;border:1px solid #28524b}
 <header><div class="eyebrow">Thermodynamic computing · simulated live in your browser</div>
 <h1>CAN IT RUN<br><span class="hot">DOOM?</span></h1>
 <p class="sub">It doesn't render Doom. It <b>dreams a representation of it</b> — watch the menu form itself, hit <b>NEW GAME</b>, and play E1M1 while a live stochastic network imagines your next frame below. The game mechanics run on a host engine in your browser; the networks are Z1-legal, validated in simulation only — no thermodynamic hardware is running this page.</p>
-<div class="keys"><span class="key">W / S move</span><span class="key">A / D turn</span><span class="key">Q / E strafe</span><span class="key">SPACE fire</span><span class="key">F use door</span><span class="key">Shift run</span><span class="key">Tab map</span></div></header>
+<div class="keys"><span class="key">W / S move</span><span class="key">A / D turn</span><span class="key">Q / E strafe</span><span class="key">SPACE fire</span><span class="key">F use door</span><span class="key">Shift run</span><span class="key">Tab map</span><span class="key">H host/no-host</span><span class="key">G dream resolution</span><span class="key">T sync dream</span></div></header>
 <section class="panel">
 <div id="menu">
 <canvas id="menucv" width="320" height="232"></canvas>
@@ -72,9 +72,10 @@ button{background:#08131a;color:#d7fff6;border:1px solid #28524b}
 <p id="menustat">The network is forming the menu…</p>
 </div>
 <div id="gamewrap" style="display:none">
-<div class="lbl">E1M1 HANGAR</div>
+<div class="lbl" id="viewlbl">E1M1 HANGAR — HOST MODE: engine picture, dream below</div>
 <canvas id="gt" width="320" height="232"></canvas>
 <p id="latstat">Warming up…</p>
+<p id="dreamstat" style="color:#ffd24d;font-weight:bold"></p>
 <div id="touch">
  <div class="pad">
   <button data-k="ArrowLeft">◀<br>turn</button><button data-k="KeyW">▲<br>fwd</button><button data-k="ArrowRight">▶<br>turn</button>
@@ -86,7 +87,7 @@ button{background:#08131a;color:#d7fff6;border:1px solid #28524b}
  </div>
 </div>
 <div class="small">
- <button id="mapb">MAP</button><button onclick="resyncModel()">SYNC DREAM</button>
+ <button id="hostb" onclick="toggleHostMode()">MODE: HOST</button><button id="resb" onclick="toggleRes()">DREAM: 128×80</button><button id="mapb">MAP</button><button onclick="resyncModel()">SYNC DREAM</button><button id="autosyncb" onclick="toggleAutoSync()">AUTO-SYNC: OFF</button>
  <button onclick="resetGame()">RESTART</button><button id="menub">MENU</button><button id="modelb">HIDE NEURAL VIEW</button>
 </div>
 <div id="modelpane">
@@ -107,6 +108,7 @@ The dream-frame rows score the dreamed representation against the host renderer'
 Z1-legal means the networks respect the Z1's degree and colour-update constraints, validated in simulation only; this page runs in your browser, not on Z1 hardware.</p></div>
 <div class="lbl">Dreamed representation — scored against the host renderer</div>
 <canvas id="cv" width="128" height="80"></canvas>
+<p class="caption" style="font-size:12px" id="resnote"></p>
 <p id="stat"></p>
 </div>
 </section></div>
@@ -800,7 +802,12 @@ function drawEndOverlay(){
    (evaluation readout is 8 chains; host mean averaging priced in
    RESULTS_I9.md), beta=1, NO annealed readout. Trained on E1M1 sketch
    raycaster frames (no id assets). */
-const MH30=80,MW48=128,BH=40,BW=64,NS=9,CHAINS=2,SWEEPS=10,BETA=1.0;
+let MH30=80,MW48=128,BH=40,BW=64;const NS=9,CHAINS=2,SWEEPS=10,BETA=1.0;
+let modelRes=128,hostMode=true,autoSync=false,dreamExact=1;
+const Wt128=Wt,Wt192={"W":[[[-4.1974,-1.4109],[-4.5408,-1.1842]],[[-2.2553,0.8417],[-2.1809,0.961]],[[-1.9133,-0.1007],[-1.7175,-0.2996]],[[-0.4513,2.5161],[-0.0347,1.9363]],[[-0.1599,1.8282],[-0.2353,1.8714]],[[-2.7241,-1.2234],[-3.2727,-0.7319]],[[1.9394,-2.3894],[1.7607,-2.0289]],[[-0.221,-3.3834],[0.2935,-4.0512]],[[2.5235,-1.1981],[2.248,-1.0513]]],"V":[[[-0.3354,0.6729],[-2.2756,-0.4482],[-3.1513,-0.3071],[-3.7302,0.028],[-4.9278,0.5644]],[[0.504,0.832],[-1.6414,1.6537],[-1.9184,1.6057],[-1.7315,1.52],[-1.8595,1.4302]],[[1.6002,1.6629],[-1.7681,0.4799],[-1.573,0.8563],[-1.3227,1.2487],[-1.0454,0.5738]],[[0.3833,-1.2356],[-0.4082,-0.5033],[0.091,-2.6919],[0.2751,4.2236],[-0.2648,4.1664]],[[0.2342,-2.1102],[0.1329,-0.5096],[-0.7584,-0.1972],[0.318,3.3765],[-0.2269,3.7568]],[[5.95,0.6774],[-2.9227,-0.4859],[-3.3969,0.0107],[2.4479,0.3273],[1.1731,0.3627]],[[0.3484,0.6705],[3.0303,-0.4713],[2.4895,-0.164],[3.4969,1.4203],[3.1587,1.401]],[[-0.6609,5.95],[1.2302,-3.8204],[1.4945,-4.5565],[-0.6491,0.9906],[-0.6329,1.8913]],[[0.039,1.0001],[-0.0147,-0.2151],[-1.2023,-0.298],[4.4019,1.0275],[3.3681,0.8929]]],"U":[[3.431,-0.1678],[0.2744,3.7459]],"N":[[[0.8792,0.4575],[0.3177,1.6961]],[[0.4738,0.1382],[0.1208,0.9473]]],"bv":[[-0.1874,-0.866],[-0.1966,-0.849],[-0.1861,-0.8446],[-0.1697,-0.8459],[-0.1643,-0.8533],[-0.1636,-0.8593],[-0.1623,-0.8692],[-0.0951,-1.149],[-0.0932,-1.1576],[-0.1747,-0.0864],[-0.1696,-0.0975],[-0.1421,-0.2669],[-0.1318,-0.2716],[-0.1221,-0.2732],[-0.1092,-0.2734],[-0.1032,-0.2708],[-0.1054,-0.2651],[-0.109,-0.2616],[-0.1104,-0.2627],[-0.1001,-0.261],[-0.0939,-0.2573],[-0.0897,-0.2578],[-0.0836,-0.2606],[-0.0721,-0.2609],[-0.069,-0.2646],[-0.057,-0.2655],[-0.0511,-0.2814],[-0.046,-0.2911],[-0.0308,-0.3028],[-0.0223,-0.3262],[-0.0178,-0.3053],[-0.002,-0.2851],[-0.0048,-0.2886],[-0.0156,-0.303],[-0.0273,-0.3177],[-0.0257,-0.3241],[-0.013,-0.3235],[-0.011,-0.3271],[-0.1395,-0.3492],[-0.1996,-0.3532],[-0.2833,-0.3663],[-0.2969,-0.402],[-0.312,-0.4268],[-0.3176,-0.455],[-0.3069,-0.4781],[-0.3174,-0.5065],[-0.3438,-0.5342],[-0.2804,-0.5782],[-0.2439,-0.6257],[-0.152,-0.6819],[-0.1326,-0.7175],[-0.1144,-0.7336],[-0.2301,-0.7763],[-0.2951,-0.8417],[-0.2781,-0.8512],[-0.1744,-0.8522],[-0.1733,-0.8475],[-0.0877,-0.7664],[-0.0281,-0.7102],[-0.0222,-0.6811],[-0.1248,-0.7053],[-0.2447,-0.7344],[-0.2657,-0.7817],[-0.3313,-0.7723],[-0.2717,-0.7564],[-0.1307,-0.6874],[-0.1195,-0.7169],[-0.2115,-0.7246],[-0.3456,-0.667],[-0.4426,-0.6215],[-0.3767,-0.5297],[-0.33,-0.4385],[-0.109,-0.3432],[-0.1071,-0.2757],[-0.0915,-0.1758],[-0.0939,-0.0659],[-0.0896,0.0137],[-0.122,0.0794],[-0.1072,0.1441],[-0.0937,0.2065],[-0.0965,0.1857],[-0.0874,0.1207],[-0.0832,0.2111],[-0.0847,0.245],[-0.0823,0.2677],[-0.0809,0.2949],[-0.072,0.3099],[-0.0679,0.3207],[-0.0641,0.3206],[-0.0577,0.3145],[-0.0562,0.3137],[-0.0513,0.3146],[-0.053,0.315],[-0.0535,0.3157],[-0.0596,0.3201],[-1.1167,0.3686],[-1.1318,0.3745],[0.3446,0.4459],[0.3786,0.4564],[0.2067,0.4823],[0.2475,0.4817],[0.2801,0.4873],[0.3187,0.4996],[0.3797,0.5162],[0.3838,0.5147],[0.3964,0.5098],[0.4023,0.5056],[0.4144,0.5072],[0.4315,0.5084],[0.4445,0.5119],[0.4484,0.5174],[0.4488,0.526],[0.4474,0.5255],[0.4444,0.5293],[0.4484,0.5312],[0.4589,0.5345],[0.4692,0.5316],[0.4848,0.5338],[0.5316,0.5305],[0.5792,0.532]],"bh":[[[0.4541,-0.0741,0.0979,-0.0408,-0.0286,-0.1512,0.797,0.2195,0.1538],[0.429,-0.0588,0.1081,-0.0188,-0.0227,-0.1571,0.8078,0.211,0.1609]],[[0.4194,-0.0346,0.119,0.0135,0.0053,-0.1699,0.8079,0.195,0.1759],[0.4079,-0.014,0.1278,0.0169,0.0088,-0.1735,0.8027,0.1922,0.1834]],[[0.3964,-0.0004,0.1367,0.0181,0.0097,-0.175,0.7975,0.1898,0.1817],[0.3784,0.0103,0.1459,0.0143,0.0086,-0.1804,0.787,0.1944,0.1786]],[[0.3678,0.0211,0.1566,0.0211,0.0131,-0.1849,0.7821,0.195,0.1801],[0.1914,-0.0195,0.0842,-0.3401,-0.246,-0.2175,0.7945,-0.2945,0.4085]],[[0.1717,-0.0215,0.0877,-0.3302,-0.2358,-0.229,0.7883,-0.2914,0.4101],[0.0564,-0.1376,0.0933,0.3154,0.2059,-0.1896,-0.2116,0.1954,0.0808]],[[0.0635,-0.1329,0.1016,0.32,0.2113,-0.1932,-0.2158,0.1996,0.0975],[0.3002,-0.1021,0.0786,-0.1089,-0.105,-0.1513,-0.4361,0.05,0.0625]],[[0.2996,-0.0937,0.0841,-0.1119,-0.1096,-0.148,-0.4414,0.0475,0.0713],[0.2984,-0.087,0.0858,-0.1206,-0.1128,-0.1506,-0.4469,0.0603,0.0834]],[[0.3065,-0.0829,0.0831,-0.1225,-0.1151,-0.1535,-0.453,0.0578,0.0948],[0.3059,-0.0814,0.0831,-0.1244,-0.1184,-0.1449,-0.4635,0.0713,0.1019]],[[0.3057,-0.0724,0.094,-0.1141,-0.1118,-0.1411,-0.4707,0.081,0.1026],[0.297,-0.0636,0.1053,-0.1021,-0.1001,-0.133,-0.4738,0.0918,0.0986]],[[0.306,-0.0373,0.1247,-0.0901,-0.091,-0.135,-0.4711,0.0931,0.1087],[0.3374,-0.0238,0.1312,-0.0855,-0.0861,-0.1251,-0.4764,0.0976,0.121]],[[0.3435,-0.0153,0.1415,-0.0776,-0.0792,-0.1213,-0.4748,0.1051,0.1293],[0.3311,-0.005,0.1523,-0.0619,-0.0653,-0.1257,-0.4667,0.1314,0.1318]],[[0.3429,0.0117,0.1671,-0.0418,-0.0483,-0.1285,-0.4555,0.1418,0.1479],[0.3514,0.0277,0.1751,-0.0426,-0.0443,-0.1244,-0.4493,0.1364,0.162]],[[0.3532,0.0387,0.1778,-0.0409,-0.0413,-0.1078,-0.4477,0.1471,0.1632],[0.3803,0.0614,0.1904,-0.019,-0.0217,-0.0975,-0.4456,0.1624,0.1753]],[[0.3857,0.0734,0.2012,0.0082,0.0035,-0.0689,-0.4455,0.1611,0.1786],[0.3902,0.0912,0.2116,0.0186,0.0155,-0.0431,-0.4433,0.1541,0.1822]],[[0.4045,0.1099,0.2207,0.0509,0.0408,-0.028,-0.4368,0.1835,0.1965],[0.4242,0.1284,0.2327,0.0753,0.074,-0.0014,-0.4418,0.2217,0.2004]],[[0.4344,0.169,0.2411,0.0471,0.0634,0.025,-0.4268,0.1774,0.2098],[0.4299,0.2746,0.2219,-0.0483,-0.0194,0.0848,-0.4215,0.1741,0.2019]],[[0.3941,0.2808,0.2217,-0.0784,-0.0452,0.1379,-0.4167,0.2131,0.1928],[0.35,0.2658,0.2132,-0.0989,-0.0613,0.1828,-0.4147,0.2096,0.1734]],[[0.3102,0.2539,0.2049,-0.1065,-0.0673,0.2296,-0.4043,0.2329,0.1687],[0.2697,0.2554,0.2,-0.1112,-0.0711,0.2677,-0.3888,0.2405,0.1666]],[[0.2373,0.2427,0.1806,-0.1057,-0.0659,0.2968,-0.3764,0.2431,0.1596],[0.2202,0.2394,0.1746,-0.1023,-0.0618,0.3247,-0.3617,0.2375,0.1566]],[[0.0567,0.3486,0.383,-0.0943,-0.0514,0.1751,-0.2728,0.2416,0.2018],[0.0181,0.2977,0.3518,-0.1028,-0.0587,0.2413,-0.2724,0.2238,0.1359]],[[-0.0947,0.2307,0.3043,-0.1128,-0.0678,0.2007,-0.2137,0.218,0.1781],[-0.1447,0.2047,0.2748,-0.1066,-0.0655,0.2054,-0.1907,0.1701,0.1491]],[[-0.1327,0.1817,0.2531,-0.1134,-0.0691,0.2378,-0.1735,0.1656,0.1178],[-0.0833,0.151,0.22,-0.117,-0.0676,0.2664,-0.1814,0.1629,0.0965]],[[-0.0394,0.1288,0.1935,-0.1335,-0.0785,0.2717,-0.1447,0.1536,0.087],[-0.1971,0.1382,0.1946,-0.1291,-0.0837,0.3064,-0.0582,0.1555,0.0922]],[[-0.1872,0.1217,0.1678,-0.119,-0.0778,0.3377,-0.0493,0.1614,0.0388],[0.2342,0.0706,0.0194,-0.1406,-0.1036,0.4065,-0.1609,0.1788,-0.0696]],[[0.234,0.1267,0.059,-0.0949,-0.0741,0.4321,-0.049,0.1871,-0.0495],[0.2313,0.2348,0.1462,-0.0846,-0.0645,0.4069,0.0448,0.1605,0.0403]],[[0.2413,0.2523,0.1675,-0.062,-0.0467,0.3755,0.1193,0.1422,0.0661],[0.2172,0.272,0.187,-0.0669,-0.0527,0.3595,0.2401,0.0873,0.0935]],[[0.2086,0.2311,0.1618,-0.0625,-0.0347,0.4446,0.447,0.1031,0.0222],[0.3835,0.0818,-0.0274,-0.0895,-0.0697,0.5246,0.4888,0.0046,-0.0152]],[[0.3129,0.078,-0.0264,-0.0173,-0.0106,0.5805,0.5348,0.0528,-0.0544],[0.1565,0.167,0.062,0.0245,0.0227,0.6365,0.5533,0.193,-0.1014]],[[0.1247,0.2294,0.1126,0.0733,0.0651,0.6094,0.5621,0.1871,-0.0658],[-0.0904,0.3901,0.2546,0.0491,0.0447,0.4251,0.5974,0.1738,0.0394]],[[-0.079,0.5323,0.3771,0.0544,0.0254,0.2461,0.5712,0.1588,0.1464],[0.0566,0.5239,0.36,0.0405,-0.0219,0.272,0.4348,0.0632,0.1382]],[[0.2305,0.4257,0.2347,0.0371,0.0182,0.4446,0.5213,0.121,0.008],[0.2419,0.3127,0.1026,-0.028,0.018,0.4887,0.6127,0.1848,-0.0597]],[[0.23,0.319,0.1124,-0.0665,-0.0066,0.4796,0.5941,0.2202,-0.0065],[0.0597,0.2469,0.0427,-0.1217,-0.0455,0.5588,0.6059,0.1552,-0.1337]],[[0.0572,0.2468,-0.0073,-0.0573,-0.0603,0.663,0.4077,0.0635,-0.3284],[0.0915,0.4741,0.261,0.0042,-0.005,0.2723,0.3929,0.1291,0.0958]],[[0.1192,0.4895,0.2818,0.0407,0.0504,0.2159,0.4275,0.1817,0.1441],[-0.0324,0.3663,0.1266,-0.0002,0.0225,0.4721,0.4343,0.1466,-0.1159]],[[-0.174,0.1332,-0.0863,-0.0594,-0.0144,0.6999,0.442,0.1201,-0.5224],[-0.6509,0.1263,-0.0136,-0.1228,-0.0537,0.6024,0.6424,0.0843,-0.6536]],[[-0.5064,0.1885,0.0467,-0.1014,-0.0499,0.5469,0.5301,-0.0474,-0.5092],[-0.2996,0.322,0.1943,-0.1094,-0.0539,0.3001,0.5236,0.0416,-0.0336]],[[-0.0376,0.3686,0.1472,-0.0909,-0.04,0.4514,0.3577,0.0594,0.0769],[-0.0254,0.3861,0.1589,-0.0763,-0.029,0.4561,0.2808,0.0924,0.0856]],[[-0.013,0.414,0.1699,-0.0736,-0.0359,0.4454,0.2068,0.1114,0.103],[-0.1118,0.3959,0.1659,-0.0607,-0.0339,0.4113,0.1817,0.1474,0.1121]],[[-0.0258,0.3816,0.1444,-0.0465,-0.0221,0.3812,0.1446,0.1466,0.1088],[0.0583,0.3305,0.0976,-0.0401,-0.0202,0.4024,0.0939,0.1346,0.0743]],[[0.1168,0.3452,0.0951,-0.0397,-0.0179,0.3705,0.0802,0.1247,0.0833],[0.2074,0.3508,0.0922,-0.0348,-0.0128,0.3421,0.0603,0.1384,0.0987]],[[0.2522,0.2458,0.1132,0.0963,0.0743,0.2868,0.034,0.0849,0.115],[0.285,0.1808,0.1053,0.2197,0.132,0.2883,-0.0417,0.1496,0.0959]],[[0.3357,0.1671,0.0872,0.1699,0.0981,0.2511,-0.0534,0.1021,0.1037],[0.3594,0.1354,0.0728,0.143,0.0691,0.2149,-0.0715,0.0809,0.1062]],[[0.3684,0.1072,0.062,0.144,0.0668,0.1863,-0.1053,0.063,0.0992],[0.3867,0.0883,0.0532,0.1201,0.0466,0.1578,-0.1287,0.0489,0.0948]],[[0.4105,0.0737,0.0439,0.0822,0.0136,0.1387,-0.1607,0.0224,0.0958],[0.42,0.0545,0.0361,0.0722,0.0034,0.1173,-0.1953,0.0189,0.0872]],[[0.4203,0.0353,0.0312,0.0351,-0.0272,0.0909,-0.212,0.0206,0.0895],[0.4365,0.0212,0.0245,-0.0073,-0.0596,0.0675,-0.2365,0.0048,0.0901]],[[0.4311,0.0074,0.023,-0.0132,-0.0671,0.0455,-0.2493,0.0004,0.0843],[0.4221,-0.0134,0.0081,-0.012,-0.0659,0.0221,-0.267,-0.0003,0.0777]],[[0.4267,-0.0273,0.0034,-0.025,-0.0731,0.0016,-0.2848,0.0076,0.0658],[0.4305,-0.0436,-0.0003,-0.0351,-0.0778,-0.0096,-0.3021,-0.0081,0.0548]],[[0.4286,-0.0586,-0.0068,-0.0369,-0.0764,-0.0147,-0.3096,-0.0116,0.0433],[-0.8853,-1.0176,-0.7254,0.0025,-0.0637,0.6721,-1.5843,0.0569,-1.9906]],[[-0.8403,-1.0311,-0.7253,0.0047,-0.0627,0.6547,-1.5986,0.0689,-1.9887],[-0.8902,0.0064,0.0319,0.0261,0.0042,-0.2678,0.4535,-0.1529,-0.1567]],[[-0.7448,0.0159,0.0316,0.0288,0.006,-0.2982,0.4193,-0.1467,-0.1161],[-0.6567,0.0795,0.1314,0.0039,-0.0149,-0.782,0.4398,-0.0325,-0.0875]],[[-0.5892,0.0595,0.0973,-0.012,-0.0291,-0.7469,0.4047,-0.0292,-0.0923],[-0.5557,0.0416,0.0592,-0.0106,-0.0296,-0.6882,0.3762,-0.0254,-0.1335]],[[-0.5145,-0.0045,0.0108,-0.0045,-0.0243,-0.6057,0.3403,-0.0163,-0.1594],[-0.4655,-0.126,-0.079,-0.0079,-0.0259,-0.4963,0.2951,-0.0135,-0.2169]],[[-0.465,-0.1294,-0.0867,-0.0073,-0.0262,-0.4904,0.2912,-0.0117,-0.2208],[-0.4517,-0.1278,-0.0888,-0.005,-0.0238,-0.4957,0.2919,-0.007,-0.2148]],[[-0.4388,-0.1324,-0.0929,-0.0063,-0.0236,-0.5038,0.2909,-0.0047,-0.2159],[-0.4334,-0.1373,-0.1003,-0.0036,-0.0214,-0.5104,0.2867,0.0006,-0.2146]],[[-0.4226,-0.1321,-0.0986,-0.0094,-0.0237,-0.5305,0.2885,-0.0072,-0.2019],[-0.4127,-0.1474,-0.1118,-0.0262,-0.0375,-0.5287,0.2887,0.001,-0.2029]],[[-0.4039,-0.169,-0.1308,-0.0287,-0.0373,-0.5231,0.2805,-0.0135,-0.2086],[-0.4079,-0.1864,-0.1404,-0.0309,-0.037,-0.5261,0.263,-0.0138,-0.2231]],[[-0.4047,-0.2051,-0.1476,-0.0336,-0.0397,-0.5283,0.2536,-0.0141,-0.2392],[-0.407,-0.2163,-0.1506,-0.023,-0.0342,-0.5276,0.2476,-0.013,-0.253]],[[-0.3953,-0.2232,-0.1527,-0.0145,-0.0258,-0.531,0.2356,-0.0168,-0.2647],[-0.3884,-0.2302,-0.155,-0.0053,-0.0189,-0.5422,0.2366,-0.0123,-0.2678]],[[-0.378,-0.2284,-0.1558,-0.0093,-0.0173,-0.546,0.233,-0.0152,-0.2681],[-0.3627,-0.2311,-0.162,-0.013,-0.0214,-0.5425,0.2251,-0.0115,-0.263]],[[-0.3504,-0.213,-0.1566,-0.0126,-0.0162,-0.5656,0.2247,-0.0198,-0.2339],[-0.3278,-0.2126,-0.1669,0.006,-0.0053,-0.5734,0.2095,-0.0292,-0.224]]],"act":[[2.5173,2.2321,2.6489,-4.5012,-4.2533,0.6859,0.9543,2.5783,-2.8034],[0.7667,2.8978,3.1953,0.4942,1.0296,3.4944,1.1249,3.2299,2.1637],[0.7763,2.5014,3.4178,1.514,0.4827,3.7951,1.1378,3.4364,2.8395]]};
+/* R192: I10 192x120 half-data specialist (fwd bar failed, horizon no-move);
+   128: CORE-k2-0.65 finalist. Display canvas is 320x232 either way;
+   model resolution is the dream grid, labeled live. */
 const TAPS=[[0,0],[0,-4],[0,4],[-2,0],[2,0]],OFFSETS=[[0,-1],[0,1]];
 const GRAY=[[0,0],[0,1],[1,1],[1,0]],SHADES=[18,80,150,225];
 const sig=z=>1/(1+Math.exp(-clamp(z,-30,30)));
@@ -818,21 +825,63 @@ function gtLevels(){
       out[r].push(clamp(Math.floor(sum/n/64),0,3));}}
   return out;
 }
-const Wf=new Float64Array(NS*2*2),Vf=new Float64Array(NS*5*2),
-      Uf=new Float64Array(4),Nf=new Float64Array(2*2*2),
-      bvF=new Float64Array(MH30*2),bhF=new Float64Array(BH*2*NS),
-      actF=new Float64Array(3*NS);
-for(let s=0;s<NS;s++){for(let c=0;c<2;c++)for(let b=0;b<2;b++)Wf[(s*2+c)*2+b]=Wt.W[s][c][b];
-  for(let t=0;t<5;t++)for(let b=0;b<2;b++)Vf[(s*5+t)*2+b]=Wt.V[s][t][b];}
-for(let b=0;b<2;b++)for(let q=0;q<2;q++)Uf[b*2+q]=Wt.U[b][q];
-for(let o=0;o<2;o++)for(let b=0;b<2;b++)for(let q=0;q<2;q++)Nf[(o*2+b)*2+q]=Wt.N[o][b][q];
-for(let y=0;y<MH30;y++)for(let b=0;b<2;b++)bvF[y*2+b]=Wt.bv[y][b];
-for(let by=0;by<BH;by++)for(let r=0;r<2;r++)for(let s=0;s<NS;s++)bhF[(by*2+r)*NS+s]=Wt.bh[by][r][s];
-for(let a=0;a<3;a++)for(let s=0;s<NS;s++)actF[a*NS+s]=Wt.act[a][s];
-const tapIdx=new Int32Array(BH*BW*2*5);
-for(let by=0;by<BH;by++)for(let bx=0;bx<BW;bx++)for(let r=0;r<2;r++)
-  TAPS.forEach((t,ti)=>{const yy=clamp(2*by+r+t[0],0,MH30-1),xx=clamp(2*bx+t[1],0,MW48-1);
-    tapIdx[((by*BW+bx)*2+r)*5+ti]=(yy*MW48+xx)*2;});
+let Wf,Vf,Uf,Nf,bvF,bhF,actF,tapIdx;
+function loadModel(res){
+  modelRes=res;MW48=res;MH30=res===192?120:80;BH=MH30/2;BW=MW48/2;
+  const Wt=res===192?Wt192:Wt128;
+  Wf=new Float64Array(NS*2*2);Vf=new Float64Array(NS*5*2);
+  Uf=new Float64Array(4);Nf=new Float64Array(2*2*2);
+  bvF=new Float64Array(MH30*2);bhF=new Float64Array(BH*2*NS);
+  actF=new Float64Array(3*NS);
+  for(let s=0;s<NS;s++){for(let c=0;c<2;c++)for(let b=0;b<2;b++)Wf[(s*2+c)*2+b]=Wt.W[s][c][b];
+    for(let t=0;t<5;t++)for(let b=0;b<2;b++)Vf[(s*5+t)*2+b]=Wt.V[s][t][b];}
+  for(let b=0;b<2;b++)for(let q=0;q<2;q++)Uf[b*2+q]=Wt.U[b][q];
+  for(let o=0;o<2;o++)for(let b=0;b<2;b++)for(let q=0;q<2;q++)Nf[(o*2+b)*2+q]=Wt.N[o][b][q];
+  for(let y=0;y<MH30;y++)for(let b=0;b<2;b++)bvF[y*2+b]=Wt.bv[y][b];
+  for(let by=0;by<BH;by++)for(let r=0;r<2;r++)for(let s=0;s<NS;s++)bhF[(by*2+r)*NS+s]=Wt.bh[by][r][s];
+  for(let a=0;a<3;a++)for(let s=0;s<NS;s++)actF[a*NS+s]=Wt.act[a][s];
+  tapIdx=new Int32Array(BH*BW*2*5);
+  for(let by=0;by<BH;by++)for(let bx=0;bx<BW;bx++)for(let r=0;r<2;r++)
+    TAPS.forEach((t,ti)=>{const yy=clamp(2*by+r+t[0],0,MH30-1),xx=clamp(2*bx+t[1],0,MW48-1);
+      tapIdx[((by*BW+bx)*2+r)*5+ti]=(yy*MW48+xx)*2;});
+  const cv=document.getElementById("cv");if(cv){cv.width=MW48;cv.height=MH30;}
+  flowHid=null;flowPv=null;dreamProb=null;
+  const rb=document.getElementById("resb");
+  if(rb)rb.textContent="DREAM: "+MW48+"×"+MH30;
+  const rn=document.getElementById("resnote");
+  if(rn)rn.textContent=res===192?
+    "Dream model resolution 192×120 (I10 half-data specialist weights; forward bar failed at this size, horizon did not move — sharper grid, weaker model). Display canvas 320×232 upscales it.":
+    "Dream model resolution 128×80 (CORE-k2-0.65 finalist weights). Display canvas 320×232 upscales it. Press G for the 192×120 specialist.";
+}
+function toggleRes(){loadModel(modelRes===128?192:128);resyncModel();updateModeLabels();}
+const DREAM_PAL=[[24,20,32],[86,96,128],[168,148,104],[246,226,172]];
+function updateModeLabels(){
+  const hb=document.getElementById("hostb"),vl=document.getElementById("viewlbl"),ds=document.getElementById("dreamstat");
+  if(hb)hb.textContent=hostMode?"MODE: HOST":"MODE: NO-HOST";
+  if(vl)vl.textContent=hostMode?
+    "E1M1 HANGAR — HOST MODE: engine picture, dream below":
+    "E1M1 HANGAR — NO-HOST: network frame is the picture";
+  if(ds)ds.textContent=hostMode?
+    "HOST mode — conventional engine owns the picture and mechanics; the "+MW48+"×"+MH30+" network dreams alongside, scored against it.":
+    "NO-HOST mode — the "+MW48+"×"+MH30+" network's settled frame owns the picture; your input conditions its next settle. Host fence only: input, collision, doors, enemies, combat, HUD numbers, and the grading renderer for drift/SYNC.";
+}
+function toggleHostMode(){hostMode=!hostMode;updateModeLabels();if(hostMode)renderGT();}
+function toggleAutoSync(){autoSync=!autoSync;
+  document.getElementById("autosyncb").textContent="AUTO-SYNC: "+(autoSync?"ON (every 20 dream frames)":"OFF");}
+function drawDreamMain(){
+  if(!modelFrame)return;
+  const img=gctx.createImageData(VW,VH),d=img.data;
+  for(let y=0;y<VH;y++){const my=Math.min(MH30-1,(y*MH30/VH)|0);
+    for(let x=0;x<VW;x++){const mx=Math.min(MW48-1,(x*MW48/VW)|0);
+      const pal=DREAM_PAL[modelFrame[my][mx]],i=(y*VW+x)*4;
+      d[i]=pal[0];d[i+1]=pal[1];d[i+2]=pal[2];d[i+3]=255;}}
+  gctx.putImageData(img,0,0);drawHUD();
+  gctx.fillStyle="rgba(0,0,0,0.55)";gctx.fillRect(0,0,VW,16);
+  gctx.fillStyle="#ffd24d";gctx.font="bold 10px monospace";gctx.textAlign="left";
+  gctx.fillText("NO-HOST · "+MW48+"x"+MH30+" dream frame "+modelSteps+" · matching renderer "+
+    Math.round(100*dreamExact)+"% · T = SYNC",4,12);
+}
+loadModel(128);updateModeLabels();
 function sampleChain(prevBits,a,acc){
   const vis=new Float64Array(prevBits),hid=new Float64Array(BH*BW*2*NS);
   const pv=new Float64Array(MH30*MW48*2);
@@ -887,6 +936,7 @@ function modelStep(action){
       const b0=acc[i]/denom>0.5?1:0,b1=acc[i+1]/denom>0.5?1:0;
       modelFrame[y].push(UN[b0*2+b1]);}}
   modelSteps++; drawModel();
+  if(autoSync&&modelSteps>=20)resyncModel();
 }
 function resyncModel(){
   if(player){const keepMsg=msgT;renderGT();msgT=keepMsg;
@@ -911,6 +961,7 @@ function drawModel(){
     if(dreamProb)for(let b=0;b<2;b++){const pr=clamp(dreamProb[i/4*2+b],1e-6,1-1e-6);
       ll+=GRAY[gt[y][x]][b]?Math.log(pr):Math.log(1-pr);}}
   ctx.putImageData(img,0,0);
+  dreamExact=exact/(MW48*MH30);
   dreamMetrics={exactPct:100*exact/(MW48*MH30),mae:mae/(MW48*MH30),
     ll:dreamProb?ll/(2*MW48*MH30):null};
   document.getElementById("stat").textContent=
@@ -1231,7 +1282,7 @@ function flowNodes(){
   if(!flowHid)return out;
   for(let ny=0;ny<NY;ny++)for(let nx=0;nx<NX;nx++){
     let sum=0,n=0;
-    for(let by=ny*2;by<ny*2+2;by++)for(let bx=nx*2;bx<nx*2+2;bx++)
+    for(let by=(ny*BH/NY)|0;by<((ny+1)*BH/NY)|0;by++)for(let bx=(nx*BW/NX)|0;bx<((nx+1)*BW/NX)|0;bx++)
       for(let r=0;r<2;r++)for(let s=0;s<NS;s++){
         sum+=flowHid[((by*BW+bx)*2+r)*NS+s];n++;}
     out[ny*NX+nx]=sum/n;}
@@ -1326,6 +1377,8 @@ document.addEventListener("keydown",e=>{
   if(e.code==="Tab"&&!e.repeat)automap=!automap;
   if(e.code==="KeyR")resetGame();
   if(e.code==="KeyT")resyncModel();
+  if(e.code==="KeyH"&&!e.repeat)toggleHostMode();
+  if(e.code==="KeyG"&&!e.repeat)toggleRes();
   if(e.code==="Digit1")player.weapon=1;
   if(e.code==="Digit2"&&player.weapons.has(2))player.weapon=2;
 });
@@ -1341,10 +1394,11 @@ function loop(now){
   latticeTick(dt);
   drawFlow(now);
   renderGT();
+  if(!hostMode)drawDreamMain();
   modelTimer+=dt;
-  if(modelTimer>1.2&&Math.abs(modelAccum.turn)<=0.06&&Math.abs(modelAccum.fwd)<=0.05){
+  if(modelTimer>(hostMode?1.2:0.9)&&Math.abs(modelAccum.turn)<=0.06&&Math.abs(modelAccum.fwd)<=0.05){
     modelTimer=0;modelStep(0);} /* idle: network keeps dreaming */
-  if(modelTimer>0.4){
+  if(modelTimer>(hostMode?0.4:0.22)){
     modelTimer=0;
     if(Math.abs(modelAccum.turn)>0.06||Math.abs(modelAccum.fwd)>0.05){
       const action=Math.abs(modelAccum.turn)>Math.abs(modelAccum.fwd)*1.4
