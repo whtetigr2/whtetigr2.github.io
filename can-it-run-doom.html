@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>ThermoNetDOOM — E1M1 Hangar</title>
+<title>Can it Run Doom? — a stochastic video game</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{background:#0d0d0f;color:#ddd;font-family:monospace;text-align:center;margin:0;padding:6px;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
@@ -27,14 +27,45 @@ button:active,button.on{background:#6a4a1f;border-color:#e8d8b0}
 #fire{background:#5a1a1a;font-size:18px;font-weight:bold}
 .small{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin:6px auto}
 .small button{font-size:12px;padding:7px 10px;border-radius:8px}
+
+/* thermodynamic theme */
+body{background:radial-gradient(900px 420px at 85% 0%,rgba(255,90,31,.16),transparent 60%),#04060a;color:#e8f0ee;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:0 14px 60px}
+.wrap{max-width:980px;margin:0 auto;text-align:left}
+.eyebrow{letter-spacing:.34em;font-size:11px;color:#5eead4;text-transform:uppercase;margin-top:28px}
+h1{font-size:clamp(48px,9vw,104px);line-height:.88;margin:14px 0 10px;font-weight:900;letter-spacing:-.03em;text-align:left}
+.hot{background:linear-gradient(90deg,#ff5a1f,#ffb347,#ffe08a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:clamp(16px,2.4vw,22px);color:#b7c8c4;max-width:760px;line-height:1.45;margin:4px 0}
+.keys{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 22px}
+.key{border:1px solid #28524b;border-bottom-width:3px;border-radius:10px;padding:8px 12px;color:#d7fff6;background:#08131a;font-weight:700;font-size:13px}
+.panel{border:1px solid #17332f;border-radius:22px;padding:20px;background:linear-gradient(180deg,#070d12,#04070b);margin-top:22px;text-align:center}
+.lbl{color:#5eead4;letter-spacing:.22em;text-transform:uppercase;font-size:11px;margin:6px 0 10px}
+canvas{border:1px solid #17332f;border-radius:14px}
+#newgame{background:linear-gradient(90deg,#ff5a1f,#ffb347);color:#160a02;border:0;border-radius:999px}
+button{background:#08131a;color:#d7fff6;border:1px solid #28524b}
+#fire{background:#5a1a1a;color:#ffd75e}
+#mathpanel{max-width:760px;background:#060b10;border-color:#1b3531;border-radius:16px;font-variant-numeric:tabular-nums}
+#mathpanel b{color:#ffb347}
+.vizwrap{position:relative;max-width:900px;margin:0 auto}
+#flow{width:100%;height:auto;aspect-ratio:1120/560;background:#02040a}
+.toolbar{display:flex;gap:10px;align-items:center;margin:12px 0;flex-wrap:wrap;text-align:left}
+.toggle{border:1px solid #28524b;background:#08131a;color:#d7fff6;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer;font-size:13px}
+.toggle[aria-pressed="true"]{background:linear-gradient(90deg,#ff5a1f,#ffb347);color:#160a02;border-color:transparent}
+.hint{color:#93aaa5;font-size:13px}
+#nodecard{position:absolute;right:16px;top:16px;width:300px;max-width:calc(100% - 32px);border:1px solid rgba(255,179,71,.4);border-radius:18px;padding:16px;background:rgba(5,9,14,.94);box-shadow:0 24px 60px rgba(0,0,0,.6);display:none;z-index:3;text-align:left}
+#nodecard.show{display:block}#nodecard h3{margin:0 28px 12px 0;font-size:20px;font-variant-numeric:tabular-nums}
+#nodecard dl{display:grid;grid-template-columns:1fr auto;gap:7px 14px;margin:0;font-size:13px}
+#nodecard dt{color:#93aaa5;white-space:nowrap}
+#nodecard dd{margin:0;font-weight:800;text-align:right;font-variant-numeric:tabular-nums;min-width:118px;white-space:nowrap}
+#nodeclose{position:absolute;right:10px;top:8px;border:0;background:transparent;color:#d7fff6;font-size:22px;cursor:pointer}
+.hotdot{color:#ffb347}.colddot{color:#2dd4bf}
+.caption{color:#9db4af;line-height:1.6;max-width:900px;text-align:left;font-size:14px}
 </style></head><body>
-<h2>ThermoNetDOOM — E1M1: HANGAR</h2>
-<p>Watch the menu form itself, then hit <b>NEW GAME</b>. Inside, a live neural
-network dreams the level frame by frame while you play — scroll down to see it
-thinking. Find the exit switch: start room, computer room, zig-zag bridge,
-far door, exit.</p>
-<p><b>Keys:</b> W/S move &nbsp; A/D or arrows turn &nbsp; <b>Q/E strafe</b> &nbsp;
-<b>Space fire</b> &nbsp; <b>F open door / use</b> &nbsp; Shift run &nbsp; Tab map</p>
+<div class="wrap">
+<header><div class="eyebrow">Thermodynamic computing · live in your browser</div>
+<h1>CAN IT RUN<br><span class="hot">DOOM?</span></h1>
+<p class="sub">It doesn't render Doom. It <b>dreams</b> it — watch the menu form itself, hit <b>NEW GAME</b>, and play a level a live neural network is settling into existence frame by frame. Scroll down to watch it think.</p>
+<div class="keys"><span class="key">W / S move</span><span class="key">A / D turn</span><span class="key">Q / E strafe</span><span class="key">SPACE fire</span><span class="key">F use door</span><span class="key">Shift run</span><span class="key">Tab map</span></div></header>
+<section class="panel">
 <div id="menu">
 <canvas id="menucv" width="320" height="232"></canvas>
 <button id="newgame">▶ NEW GAME</button>
@@ -59,12 +90,14 @@ far door, exit.</p>
  <button onclick="resetGame()">RESTART</button><button id="menub">MENU</button><button id="modelb">HIDE NEURAL VIEW</button>
 </div>
 <div id="modelpane">
-<div class="lbl">Live neural network — dreaming your next frame</div>
-<canvas id="flow" width="640" height="260"></canvas>
-<p>Every glowing node is a real piece of the network. Brightness is how active
-it is right now; pulses travel along its connections as the dream settles. See the faint stripes? That is the lattice itself showing through — the network updates in alternating checkerboard waves, so neighbouring rows take turns settling, exactly how this kind of hardware would run it.
-This is not a recording and not step-by-step game code — the picture below is
-what the network imagines you will see next.</p>
+<div class="lbl">Live neural network — 3D lattice, dreaming your next frame</div>
+<div class="toolbar"><button class="toggle" id="rotateToggle" aria-pressed="true">⟳ Slow rotate: on</button><span class="hint">Drag to orbit · click or tap any glowing node to inspect it</span></div>
+<div class="vizwrap"><canvas id="flow" width="1120" height="560"></canvas>
+<aside id="nodecard"><button id="nodeclose" aria-label="Close node info">×</button><h3 id="nc-title">Node</h3><dl>
+<dt>Spin state</dt><dd id="nc-spin">—</dd><dt>Local field (pull)</dt><dd id="nc-field">—</dd><dt>Chance to be hot</dt><dd id="nc-prob">—</dd>
+<dt>Neighbours coupled</dt><dd id="nc-degree">—</dd><dt>Hot / cold neighbours</dt><dd id="nc-nb">—</dd><dt>Colour class</dt><dd id="nc-colour">—</dd>
+<dt>Times flipped</dt><dd id="nc-flips">—</dd><dt>Position in lattice</dt><dd id="nc-pos">—</dd></dl></aside></div>
+<p class="caption">Every glowing point is a spin in the dreaming network. Neighbours pull on each other; colour classes update in alternating waves — those diagonal stripes are energy fronts moving through the lattice, the same way thermodynamic hardware settles. This is not a recording and not step-by-step game code — the picture below is what the network imagines you will see next.</p>
 <div id="mathpanel"><div class="hd">The math, live — no precomputed frames</div>
 <div class="grid" id="mathgrid"></div>
 <p style="font-size:11px;color:#8aa">A "sweep" is one full pass where every spin re-decides.
@@ -74,7 +107,7 @@ Energy is the tension left in the picture; lower means more settled.</p></div>
 <canvas id="cv" width="128" height="80"></canvas>
 <p id="stat"></p>
 </div>
-</div>
+</section></div>
 <script>
 "use strict";
 const E1M1={"map": ["##############################################", "##############################################", "##gggggggggg##################################", "##gggggggggg##########################......##", "##gggggggggg##~~~~~~~~~~~~~~~~~~~~#..#......##", "##gggggggggg#=====================D..#......##", "##ggggggggggS=====================#..D......E#", "##gggggggggg##~~==~~~~~~~~~~==~~~~#..#......##", "##gggggggggg##~~======~~~~~~==~~~~#..#......##", "##gggggggggg##~~======~~~~~~ppp~~~####......##", "##gggggggggg##~~~~~~==~~~~~~ppp===S...########", "##gggggggggg##~~~~~~==~~~~~~ppp~~~#...########", "##############~~~~~~==~~~~~~~~~~~~#...########", "####################==#############...########", "##ppp.C.############...#######################", "##ppp...############...#######################", "##ppp...############...#######################", "##......############...#######################", "##....C.############...#######################", "###..########.............####################", "##..........#.............####################", "##..........#.............####################", "##..........#...C....C....####################", "##..bbbbbb..#.............####################", "##..bbbbbb..D.....C.......####################", "##..bbbbbb..#.............####################", "##..bbbbbb..#...C....C....####################", "##..........#.............####################", "##..........#.............####################", "##..........#.............####################", "##############################################", "##############################################"], "start": [6.5, 27.5, -1.5707963267948966], "exitSwitch": [44, 6], "items": [["green_armor", 3.5, 15.5], ["blue_armor", 6.5, 4.5], ["shotgun", 37.5, 11.5], ["shells", 36.5, 12.5], ["shells", 22.5, 28.5], ["clip", 10.5, 21.5], ["clip", 24.5, 20.5], ["clip", 15.5, 28.5], ["medikit", 24.5, 28.5], ["stimpack", 3.5, 28.5], ["stimpack", 40.5, 8.5], ["health_bonus", 8.5, 4.5], ["health_bonus", 9.5, 4.5], ["armor_bonus", 4.5, 8.5], ["armor_bonus", 5.5, 8.5], ["barrel", 3.5, 21.5], ["barrel", 4.5, 21.5], ["barrel", 9.5, 28.5], ["barrel", 14.5, 20.5], ["barrel", 32.5, 11.5]], "enemies": [["zombieman", 18.5, 20.5, 3.141592653589793], ["zombieman", 23.5, 27.5, -1.5707963267948966], ["sergeant", 24.5, 21.5, 3.141592653589793], ["sergeant", 21.5, 16.5, 1.5707963267948966], ["imp", 29.5, 10.5, -1.5707963267948966], ["imp", 16.5, 5.5, 1.5707963267948966], ["zombieman", 35.5, 4.5, 3.141592653589793], ["zombieman", 41.5, 5.5, 3.141592653589793], ["zombieman", 4.5, 5.5, 1.5707963267948966], ["zombieman", 9.5, 9.5, -1.5707963267948966], ["imp", 37.5, 10.5, 3.141592653589793]], "enemyStats": {"zombieman": {"hp": 20, "speed": 1.1, "pain": 0.5, "cooldown": 1.4, "melee": false}, "sergeant": {"hp": 30, "speed": 1.1, "pain": 0.42, "cooldown": 1.6, "melee": false}, "imp": {"hp": 60, "speed": 1.4, "pain": 0.78, "cooldown": 1.8, "melee": true}}, "lights": [[144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 96, 96, 96, 96, 96, 96, 144, 144], [144, 144, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 144, 144, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 144, 144, 144, 144, 96, 96, 96, 96, 96, 96, 144, 144], [144, 144, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 144, 144, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 144, 144, 144, 144, 96, 96, 96, 96, 96, 96, 144, 144], [144, 144, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 144, 144, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 144, 144, 144, 144, 96, 96, 96, 96, 96, 96, 144, 144], [144, 144, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 144, 144, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 144, 144, 144, 144, 96, 96, 96, 96, 96, 96, 144, 144], [144, 144, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 144, 144, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 144, 144, 144, 144, 96, 96, 96, 96, 96, 96, 144, 144], [144, 144, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 144, 144, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 144, 144, 144, 144, 96, 96, 96, 96, 96, 96, 144, 144], [144, 144, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 144, 144, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 144, 144, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 160, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 192, 192, 192, 192, 192, 192, 192, 192, 192, 192, 144, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 192, 192, 192, 192, 192, 192, 192, 192, 192, 192, 144, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 192, 192, 192, 192, 192, 192, 192, 192, 192, 192, 144, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 192, 192, 192, 192, 192, 192, 192, 192, 192, 192, 144, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 192, 192, 192, 192, 192, 192, 192, 192, 192, 192, 144, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 192, 192, 192, 192, 192, 192, 192, 192, 192, 192, 144, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 192, 192, 192, 192, 192, 192, 192, 192, 192, 192, 144, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 192, 192, 192, 192, 192, 192, 192, 192, 192, 192, 144, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 192, 192, 192, 192, 192, 192, 192, 192, 192, 192, 144, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 192, 192, 192, 192, 192, 192, 192, 192, 192, 192, 144, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144], [144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144, 144]]};
@@ -1189,37 +1222,82 @@ function flowNodes(){
     out[ny*NX+nx]=sum/n;}
   return out;
 }
+/* 3D lattice view wired to real model activity: each node's activity is
+   sampled from flowNodes() (mean activation of real hidden units from the
+   last Gibbs chain); hot/cold, field and flip counts derive from that
+   activity. Wave modulation only animates between model steps. */
+const LAT={NX:24,NY:14,NZ:7,yaw:.65,pitch:.42,auto:true,drag:null,downAt:null,moved:0,selected:-1,projected:[],prevHot:null,flips:null,act:null};
+function latNeighbours(i){const{NX,NY,NZ}=LAT,x=i%NX,y=((i/NX)|0)%NY,z=(i/(NX*NY))|0,out=[];
+ for(const d of [[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]]){const a=x+d[0],b=y+d[1],c=z+d[2];
+  if(a>=0&&b>=0&&c>=0&&a<NX&&b<NY&&c<NZ)out.push((c*NY+b)*NX+a);}return{x,y,z,out};}
+function latActivity(){
+ const src=flowNodes(),{NX,NY,NZ}=LAT,out=new Float64Array(NX*NY*NZ);
+ for(let z=0;z<NZ;z++)for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){
+  const sx=Math.min(31,Math.floor(x*32/NX)),sy=Math.min(19,Math.floor((y+z*1.7)*20/(NY+NZ)));
+  out[(z*NY+y)*NX+x]=src[sy*32+sx];}
+ if(!LAT.prevHot){LAT.prevHot=new Uint8Array(out.length);LAT.flips=new Uint32Array(out.length);
+  for(let i=0;i<out.length;i++)LAT.prevHot[i]=out[i]>0.62?1:0;}
+ else for(let i=0;i<out.length;i++){const hot=out[i]>0.62?1:0;
+  if(hot!==LAT.prevHot[i]){LAT.flips[i]++;LAT.prevHot[i]=hot;}}
+ LAT.act=out;return out;}
+function showNode(){const i=LAT.selected;if(i<0||!LAT.act)return;
+ const{x,y,z,out}=latNeighbours(i),a=LAT.act[i],field=(a-0.62)*4.5;
+ const hotNb=out.filter(j=>LAT.act[j]>0.62).length;
+ const set=(id,v)=>{const el=document.getElementById(id);if(el&&el.innerHTML!==v)el.innerHTML=v;};
+ document.getElementById("nodecard").classList.add("show");
+ set("nc-title","Node #"+i.toLocaleString("en-US"));
+ set("nc-spin",a>0.62?'<span class="hotdot">● +1 hot</span>':'<span class="colddot">● −1 cold</span>');
+ set("nc-field",field.toFixed(2).padStart(5," "));
+ set("nc-prob",String(Math.round(a*100)).padStart(3," ")+"%");
+ set("nc-degree",out.length+" of 6");
+ set("nc-nb",hotNb+" hot / "+(out.length-hotNb)+" cold");
+ set("nc-colour",((x+y+z)&1)?"B — updates second":"A — updates first");
+ set("nc-flips",LAT.flips[i].toLocaleString("en-US"));
+ set("nc-pos",x+", "+y+", "+z);}
 function drawFlow(now){
-  if(!flowCtx||phase!=="game")return;
-  const W=640,H=260,NX=32,NY=20,t=now/1000;
-  const act=flowNodes();
-  flowCtx.fillStyle="rgba(5,7,13,0.72)";flowCtx.fillRect(0,0,W,H);
-  const px=nx=>24+nx*(W-48)/(NX-1), py=ny=>20+ny*(H-40)/(NY-1);
-  for(let ny=0;ny<NY;ny++)for(let nx=0;nx<NX;nx++){
-    const a=act[ny*NX+nx];
-    for(const dd of [[1,0],[0,1],[1,1]]){
-      const mx=nx+dd[0],my=ny+dd[1];if(mx>=NX||my>=NY)continue;
-      const b=act[my*NX+mx],w=Math.min(a,b);
-      if(w<0.42)continue;
-      const x1=px(nx),y1=py(ny),x2=px(mx),y2=py(my);
-      flowCtx.strokeStyle="rgba(40,200,220,"+(0.03+w*0.18)+")";
-      flowCtx.lineWidth=0.7+w*0.9;
-      flowCtx.beginPath();flowCtx.moveTo(x1,y1);flowCtx.lineTo(x2,y2);flowCtx.stroke();
-      const speed=0.25+w*1.4, ph=((t*speed+((nx*7+ny*13+dd[0]*3+dd[1]*5)%10)/10)%1+1)%1;
-      const qx=x1+(x2-x1)*ph,qy=y1+(y2-y1)*ph;
-flowCtx.fillStyle="rgba(255,210,110,"+(0.25+w*0.5)+")";
-      flowCtx.beginPath();flowCtx.arc(qx,qy,1.5,0,6.283);flowCtx.fill();
-    }}
-  for(let ny=0;ny<NY;ny++)for(let nx=0;nx<NX;nx++){
-    const a=act[ny*NX+nx];
-    const wave=0.5+0.5*Math.sin(t*2.2-(nx+ny)*0.45);
-    const glow=Math.max(0,Math.min(1,(a-0.25)/0.75))*(0.82+0.18*wave),r=0.9+glow*1.9;
-    const x=px(nx),y=py(ny);
-flowCtx.fillStyle="rgba(40,210,200,"+(glow*0.14)+")";
-    flowCtx.beginPath();flowCtx.arc(x,y,r*1.7,0,6.283);flowCtx.fill();
-    flowCtx.fillStyle="rgba(240,255,250,"+(0.35+glow*0.65)+")";
-    flowCtx.beginPath();flowCtx.arc(x,y,r*0.55,0,6.283);flowCtx.fill();
-  }
+ if(!flowCtx||phase!=="game")return;
+ const W=1120,H=560,t=now/1000,{NX,NY,NZ}=LAT,act=latActivity();
+ if(LAT.auto&&!LAT.drag)LAT.yaw+=0.0022;
+ flowCtx.fillStyle="rgba(2,4,10,0.42)";flowCtx.fillRect(0,0,W,H);
+ const cy=Math.cos(LAT.yaw),sy=Math.sin(LAT.yaw),cp=Math.cos(LAT.pitch),sp=Math.sin(LAT.pitch),scale=23,pts=[];
+ for(let z=0;z<NZ;z++)for(let y=0;y<NY;y++)for(let x=0;x<NX;x++){
+  const i=(z*NY+y)*NX+x;
+  let X=x-(NX-1)/2,Y=y-(NY-1)/2,Z=z-(NZ-1)/2;
+  let x1=X*cy-Z*sy,z1=X*sy+Z*cy,y1=Y*cp-z1*sp,z2=Y*sp+z1*cp;
+  const persp=900/(900+z2*scale);
+  pts.push([W/2+x1*scale*persp,H/2+y1*scale*persp,z2,act[i],persp,i,x,y,z]);}
+ LAT.projected=pts;pts.sort((a,b)=>b[2]-a[2]);
+ for(const p of pts){
+  const wave=0.5+0.5*Math.sin(t*2.2-(p[6]+p[7]+p[8])*0.45);
+  const glow=Math.max(0.04,Math.min(1,p[3]))*(0.7+0.3*wave),hot=p[3]>0.62;
+  const r=(hot?3.4:2.2)*p[4]*(0.7+glow*0.7);
+  flowCtx.beginPath();flowCtx.arc(p[0],p[1],r*2.6,0,6.283);
+  flowCtx.fillStyle=hot?"rgba(255,"+(90+glow*120|0)+",31,"+(0.08+glow*0.15)+")":"rgba(45,212,191,"+(0.05+glow*0.09)+")";flowCtx.fill();
+  flowCtx.beginPath();flowCtx.arc(p[0],p[1],r,0,6.283);
+  flowCtx.fillStyle=hot?"rgb(255,"+(140+glow*100|0)+",60)":"rgb("+(40+glow*60|0)+",200,190)";flowCtx.fill();}
+ if(LAT.selected>=0){const p=LAT.projected.find(q=>q[5]===LAT.selected);
+  if(p){flowCtx.beginPath();flowCtx.arc(p[0],p[1],16,0,6.283);flowCtx.strokeStyle="#ffe08a";flowCtx.lineWidth=2.5;flowCtx.stroke();
+   flowCtx.beginPath();flowCtx.arc(p[0],p[1],22,0,6.283);flowCtx.strokeStyle="rgba(255,179,71,.45)";flowCtx.lineWidth=1.5;flowCtx.stroke();}
+  showNode();}
+}
+if(flowCv){
+ flowCv.addEventListener("pointerdown",e=>{LAT.drag=[e.clientX,e.clientY];LAT.downAt=[e.clientX,e.clientY];LAT.moved=0;});
+ flowCv.addEventListener("pointermove",e=>{if(LAT.drag){
+  LAT.moved+=Math.abs(e.clientX-LAT.drag[0])+Math.abs(e.clientY-LAT.drag[1]);
+  LAT.yaw+=(e.clientX-LAT.drag[0])*0.006;
+  LAT.pitch=Math.max(-1.2,Math.min(1.2,LAT.pitch+(e.clientY-LAT.drag[1])*0.006));
+  LAT.drag=[e.clientX,e.clientY];}});
+ flowCv.addEventListener("pointerup",e=>{
+  if(LAT.downAt&&LAT.moved<6){const r=flowCv.getBoundingClientRect();
+   const mx=(e.clientX-r.left)*flowCv.width/r.width,my=(e.clientY-r.top)*flowCv.height/r.height;
+   let best=null,bd=1e18;for(const p of LAT.projected){const d=(p[0]-mx)**2+(p[1]-my)**2;if(d<bd){bd=d;best=p;}}
+   if(best&&bd<2500){LAT.selected=best[5];showNode();}}
+  LAT.drag=null;LAT.downAt=null;});
+ const rt=document.getElementById("rotateToggle");
+ if(rt)rt.addEventListener("click",()=>{LAT.auto=!LAT.auto;rt.setAttribute("aria-pressed",LAT.auto);
+  rt.textContent=LAT.auto?"⟳ Slow rotate: on":"⟳ Slow rotate: off";});
+ const nc=document.getElementById("nodeclose");
+ if(nc)nc.addEventListener("click",()=>{LAT.selected=-1;document.getElementById("nodecard").classList.remove("show");});
 }
 
 /* ---------- input + main loop ---------- */
