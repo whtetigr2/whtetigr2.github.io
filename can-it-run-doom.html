@@ -92,7 +92,46 @@ body{touch-action:pan-y}
  .pad{grid-template-rows:repeat(2,60px)}.acts{grid-template-rows:repeat(2,60px)}
  #touch button{min-height:60px}
 }
+
+/* mobile shell redesign (2026-12-18, Paul-approved mockup): collapsed title bar,
+   game dominant, overlay thumbs. Real engine/dream canvas, no procedural scene. */
+#mobilebar{display:none}
+.stage{position:relative}
+@media (max-width:700px), (max-height:500px) and (orientation:landscape){
+ body{padding:0 0 40px}
+ .wrap{max-width:none}
+ header .eyebrow,header .sub,header .keys{display:none}
+ header h1{display:none}
+ #mobilebar{display:flex;height:52px;align-items:center;gap:8px;padding:0 12px;background:linear-gradient(90deg,#071018,#0a1410);border-bottom:1px solid rgba(29,233,201,.33);position:sticky;top:0;z-index:20}
+ #mobilebar .mtitle{font-size:12px;font-weight:900;letter-spacing:.06em;white-space:nowrap;background:linear-gradient(90deg,#ffb347,#ff5e3a 55%,#1de9c9);-webkit-background-clip:text;background-clip:text;color:transparent}
+ #mobilebar{gap:5px;padding:0 8px}#mobilebar button{margin-left:auto;border:1px solid #1de9c9;color:#1de9c9;background:rgba(29,233,201,.08);border-radius:999px;padding:7px 7px;font-size:10px;font-weight:800;letter-spacing:.05em;white-space:nowrap;min-height:36px}
+ #mobilebar button.amber{margin-left:0;border-color:#ffb347;color:#ffb347;background:rgba(255,179,71,.08)}
+ .panel{padding:0;border:0;border-radius:0;margin-top:0;background:#000}
+ #menucv{width:100%;border-radius:0}
+ #newgame{margin:12px;width:calc(100% - 24px)}
+ .stage{background:#000}
+ #gt{width:100%;height:56svh;object-fit:fill;border:0;border-radius:0}
+ #viewlbl{font-size:10px;position:absolute;top:8px;left:10px;right:10px;z-index:5;text-align:left;text-shadow:0 1px 6px #000;margin:0}
+ #latstat,#dreamstat{position:absolute;left:10px;z-index:5;text-align:left;text-shadow:0 1px 6px #000;margin:0;max-width:70%}
+ #latstat,#viewlbl{display:none}#dreamstat{top:8px;font-size:11px}
+ #touch{position:absolute;left:10px;right:10px;bottom:12px;z-index:6;margin:0;width:auto;pointer-events:none}
+ #touch .pad,#touch .acts{pointer-events:auto}#touch .pad{flex:0 0 52%}#touch .acts{flex:0 0 34%}#touch button{min-height:58px!important;font-size:13px}
+ #touch button{background:rgba(10,20,24,.66);border:1px solid rgba(255,255,255,.33);color:#fff;}
+ #touch button:active,#touch button.on{background:rgba(255,94,58,.45)}
+ #fire{background:rgba(255,94,58,.4)!important;border-color:#ffb347!important;border-radius:50%}
+ .small{padding:10px}
+ #modelpane{padding:0 10px}
+ #rotatebanner{margin:8px}
+}
+@media (max-width:900px) and (max-height:500px) and (orientation:landscape){
+ #mobilebar{height:44px}
+ #gt{height:calc(100svh - 44px);width:100%}
+ .small,#modelpane,#rotatebanner,#dreamstat{display:none!important}
+ body{padding-bottom:0}
+ #touch button{min-height:56px}
+}
 </style></head><body>
+<div id="mobilebar"><span class="mtitle">CAN IT RUN DOOM?</span><button id="mpill-mode" onclick="toggleHostMode()">MODE: HOST</button><button id="mpill-res" class="amber" onclick="toggleRes()">DREAM 128</button></div>
 <div class="wrap">
 <header><div class="eyebrow">Thermodynamic computing · simulated live in your browser</div>
 <h1>CAN IT RUN<br><span class="hot">DOOM?</span></h1>
@@ -106,7 +145,7 @@ body{touch-action:pan-y}
 </div>
 <div id="gamewrap" style="display:none">
 <div id="rotatebanner">↻ Turn your phone sideways for bigger controls — portrait works too.</div>
-<div class="lbl" id="viewlbl">E1M1 HANGAR — HOST MODE: engine picture, dream below</div>
+<div class="stage"><div class="lbl" id="viewlbl">E1M1 HANGAR — HOST MODE: engine picture, dream below</div>
 <canvas id="gt" width="320" height="232"></canvas>
 <p id="latstat">Warming up…</p>
 <p id="dreamstat" style="color:#ffd24d;font-weight:bold"></p>
@@ -119,7 +158,7 @@ body{touch-action:pan-y}
   <button id="fire">FIRE</button><button id="use">USE<br>door</button>
   <button id="run" data-k="ShiftLeft">RUN</button><button id="weap">WEAPON<br>1/2</button>
  </div>
-</div>
+</div></div>
 <div class="small">
  <button id="hostb" onclick="toggleHostMode()">MODE: HOST</button><button id="resb" onclick="toggleRes()">DREAM: 128×80</button><button id="mapb">MAP</button><button onclick="resyncModel()">SYNC DREAM</button><button id="autosyncb" onclick="toggleAutoSync()">AUTO-SYNC: OFF</button>
  <button onclick="resetGame()">RESTART</button><button id="menub">MENU</button><button id="modelb">HIDE NEURAL VIEW</button>
@@ -1478,5 +1517,12 @@ document.getElementById("menub").addEventListener("pointerdown",
   e=>{e.preventDefault();backToMenu();});
 resetGame();
 if(typeof location!=="undefined"&&location.hash.indexOf("game")>=0)startGame();
+
+/* mobile pills mirror desktop MODE/DREAM buttons */
+if(typeof location!=="undefined")setInterval(()=>{const h=document.getElementById("hostb"),r=document.getElementById("resb"),
+ pm=document.getElementById("mpill-mode"),pr=document.getElementById("mpill-res");
+ if(h&&pm)pm.textContent=h.textContent;
+ if(r&&pr)pr.textContent=r.textContent.replace("DREAM: ","DREAM ");},250);
+if(typeof location!=="undefined"&&location.hash.indexOf("nohost")>=0&&hostMode)toggleHostMode();
 requestAnimationFrame(loop);
 </script></body></html>
